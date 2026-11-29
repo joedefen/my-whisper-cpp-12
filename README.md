@@ -130,6 +130,8 @@ tag may already exist at an older commit. Give that build its own git tag:
 PUSH=0 GIT_TAG=0 TAG_NAME=v1.9.5-cuda12.8 ./build.sh
 ```
 
+The Docker `:v1.9.5` tag then names the new build, while the git tag `v1.9.5` stays at the earlier commit.
+
 ## Releasing and tagging
 
 The whisper.cpp release in the Dockerfile is the single source of truth. These
