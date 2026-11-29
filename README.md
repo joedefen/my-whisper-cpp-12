@@ -1,11 +1,14 @@
 # Whisper.cpp CUDA Dockerized
 
-A high-performance, reproducible Docker container for [whisper.cpp](https://github.com/ggml-org/whisper.cpp) using NVIDIA CUDA 12. Optimized for modern GPUs (RTX 30-series/40-series). Currently pinned to whisper.cpp **v1.9.5**, and each release is tagged with the upstream whisper.cpp version (`v1.9.5`).
+A high-performance, reproducible Docker container for [whisper.cpp](https://github.com/ggml-org/whisper.cpp) using NVIDIA CUDA 12. Optimized for modern GPUs (RTX 30-series, 40-series, and 50-series). Currently pinned to whisper.cpp **v1.9.5**, and each release is tagged with the upstream whisper.cpp version (`v1.9.5`).
 
 ## Performance
 By utilizing the RTX 3060 Ti (Compute 8.6), subtitle generation and transcription are significantly accelerated:
 * **CPU-only:** ~15 minutes
 * **CUDA-accelerated:** ~90 seconds
+
+*Measured on an RTX 3060 Ti. An RTX 50-series card needs the `sm_120` kernels in
+this image, and every card needs NVIDIA driver 570 or later.*
 
 *CPU-only is the fallback and does not need a GPU. The image still builds the CPU
 backend, so it works on machines without an NVIDIA GPU (or drivers). Just omit
@@ -16,14 +19,17 @@ backend, so it works on machines without an NVIDIA GPU (or drivers). Just omit
 ## Prerequisites
 
 Before running this container, ensure your host machine (e.g., Debian 13) has:
-1. **NVIDIA Drivers:** Version 550+ recommended.
+1. **NVIDIA Drivers:** Version 570 or later. On driver 550 this image prints `forward compatibility was attempted on non supported HW` and runs on the CPU.
 2. **Docker:** [Installed and running](https://docs.docker.com/engine/install/).
 3. **NVIDIA Container Toolkit:** This is required to "pass" the GPU into the container.
    ```bash
    # Check if installed
    nvidia-smi
-   docker run --rm --gpus all nvidia/cuda:12.0-base-ubuntu22.04 nvidia-smi
+   docker run --rm --gpus all nvidia/cuda:12.8.1-base-ubuntu22.04 nvidia-smi
    ```
+
+The driver lives on the host, not in the image. A driver update needs no rebuild; only a Dockerfile or toolkit change does.
+On Debian 13, `trixie-backports` still ships 550, so take 570 or later from the NVIDIA CUDA repository for `debian13`.
 
 ---
 
@@ -79,6 +85,8 @@ for the release:
 IMAGE=joedefen/whisper-cuda-12:v1.9.5 PULL=1 ./test.sh
 ```
 Without `PULL=1` the script tests whatever image is already in the local cache.
+The CUDA test needs driver 570 or later; on an older driver it fails with
+`forward compatibility was attempted on non supported HW`.
 
 The script prints the image's index digest. That is the digest `docker pull`
 reports, and it differs from the per-platform digest Docker Hub lists for the
@@ -113,7 +121,13 @@ To build and create the git tag locally, but review before pushing the tag:
 PUSH=0 GIT_PUSH=0 ./build.sh
 ```
 
-*Note: The Dockerfile is currently optimized for Ampere (RTX 30-series) and Ada (RTX 40-series).*
+*Note: The Dockerfile builds kernels for Ampere (sm_86), Ada (sm_89), and Blackwell (sm_120).*
+
+A change to the CUDA base image does not change `WHISPER_VERSION`, so the release
+tag may already exist at an older commit. Give that build its own git tag:
+```
+PUSH=0 GIT_TAG=0 TAG_NAME=v1.9.5-cuda12.8 ./build.sh
+```
 
 ## Releasing and tagging
 
@@ -195,9 +209,12 @@ To move to a newer version:
    ```
    To test a candidate build under a non-release image name, override `IMAGE`:
    ```
-   PUSH=0 GIT_TAG=0 IMAGE=joedefen/whisper-cuda-12:candidate ./build.sh
-   IMAGE=joedefen/whisper-cuda-12:candidate ./test.sh
+   PUSH=0 GIT_TAG=0 IMAGE=joedefen/whisper-cuda-12-candidate ./build.sh
+   IMAGE=joedefen/whisper-cuda-12-candidate ./test.sh
    ```
+
+   `build.sh` appends the version tag to `IMAGE`, so `IMAGE` takes a repository
+   name and never a `:tag` suffix.
 
 4. **Publish.** Once the tests pass, run the normal build. Docker's layer cache
    makes the second build fast; it pushes the versioned/latest images and creates
@@ -222,8 +239,8 @@ Dockerfile will need updating.*
 * Git tag: `v1.9.5` (matches the upstream whisper.cpp release; created by `build.sh`)
 * Docker tags: `:v1.9.5`, `:v1.9.5-d1be6fd`, `:latest`
 * GGML: v0.26.0 (bundled with whisper.cpp v1.9.5)
-* Base Image: nvidia/cuda:12.4.1-devel-ubuntu22.04
-* CUDA Arch: 86;89 (RTX 3060 Ti, 3070, 3080, 3090, 40-series)
+* Base Image: nvidia/cuda:12.8.1-devel-ubuntu22.04
+* CUDA Arch: 86;89;120 (RTX 30-series, 40-series, 50-series)
 * Backend: GGML with CUDA support enabled (-DGGML_CUDA=ON)
 * Examples: the whole examples tree is compiled, but only `whisper-cli` is copied
   into the final image; tests are disabled

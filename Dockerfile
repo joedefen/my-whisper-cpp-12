@@ -8,7 +8,9 @@ ARG WHISPER_COMMIT=d1be6fde11ac6e0407606b4e42fe72d34add8037
 ARG SOURCE_REVISION=unknown
 
 # Stage 1: Builder
-FROM nvidia/cuda:12.4.1-devel-ubuntu22.04 AS builder
+# CUDA 12.8 is the first toolkit that builds Blackwell (sm_120) kernels, which
+# an RTX 50-series card needs.
+FROM nvidia/cuda:12.8.1-devel-ubuntu22.04 AS builder
 
 ARG WHISPER_COMMIT
 
@@ -36,7 +38,7 @@ RUN cmake -B build \
     -DGGML_BACKEND_DL=ON \
     -DGGML_BACKEND_DIR=/usr/lib/ggml-backends \
     -DGGML_NATIVE=OFF \
-    -DCMAKE_CUDA_ARCHITECTURES="86;89" \
+    -DCMAKE_CUDA_ARCHITECTURES="86;89;120" \
     -DBUILD_SHARED_LIBS=ON \
     -DWHISPER_BUILD_TESTS=OFF \
     -DWHISPER_BUILD_EXAMPLES=ON \
@@ -47,7 +49,7 @@ RUN cmake -B build \
 RUN cmake --build build --config Release -j $(nproc)
 
 # Stage 2: Runtime
-FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
+FROM nvidia/cuda:12.8.1-runtime-ubuntu22.04
 
 ARG WHISPER_VERSION
 ARG WHISPER_COMMIT
@@ -59,7 +61,7 @@ LABEL org.opencontainers.image.title="whisper-cuda-12" \
       org.opencontainers.image.revision="${SOURCE_REVISION}" \
       org.opencontainers.image.source="https://github.com/joedefen/my-whisper-cpp-12" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.base.name="nvidia/cuda:12.4.1-runtime-ubuntu22.04" \
+      org.opencontainers.image.base.name="nvidia/cuda:12.8.1-runtime-ubuntu22.04" \
       com.joedefen.whisper.version="${WHISPER_VERSION}" \
       com.joedefen.whisper.commit="${WHISPER_COMMIT}"
 
