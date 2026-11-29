@@ -8,7 +8,8 @@ By utilizing the RTX 3060 Ti (Compute 8.6), subtitle generation and transcriptio
 * **CUDA-accelerated:** ~90 seconds
 
 *Measured on an RTX 3060 Ti. An RTX 50-series card needs the `sm_120` kernels in
-this image, and every card needs NVIDIA driver 570 or later.*
+this image, and every card needs NVIDIA driver 570 or later. On an RTX 5060,
+120 s of audio with `ggml-medium.en` took 11 s of inference on CUDA0.*
 
 *CPU-only is the fallback and does not need a GPU. The image still builds the CPU
 backend, so it works on machines without an NVIDIA GPU (or drivers). Just omit
