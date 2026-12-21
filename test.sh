@@ -8,10 +8,10 @@ set -euo pipefail
 # test the image as it is published on Docker Hub, pin the release tag and set
 # PULL=1, which pulls first so a stale local copy cannot be mistaken for the
 # release:
-#   IMAGE=joedefen/whisper-cuda-12:v1.9.5 PULL=1 ./test.sh
+#   IMAGE=joedefen/whisper-cuda-12:<version> PULL=1 ./test.sh
 #
 # Testing a candidate build without retagging :latest:
-#   IMAGE=joedefen/whisper-cuda-12:v1.9.5-test ./test.sh
+#   IMAGE=joedefen/whisper-cuda-12:<version>-test ./test.sh
 IMAGE="${IMAGE:-joedefen/whisper-cuda-12}"
 PULL="${PULL:-0}"
 MODEL_DIR="$(pwd)/test-models"

@@ -5,10 +5,10 @@
 # The whisper.cpp version in the Dockerfile (WHISPER_VERSION / WHISPER_COMMIT)
 # is the single source of truth for both the Docker tags and the git tag:
 #
-#   Docker:  <image>:v1.9.5
-#            <image>:v1.9.5-d1be6fd   (version + upstream commit)
+#   Docker:  <image>:<version>
+#            <image>:<version>-<short-commit>   (version + upstream commit)
 #            <image>:latest
-#   git:     v1.9.5 (annotated, pointing at the commit that was built)
+#   git:     <version> (annotated, pointing at the commit that was built)
 #
 # The git tag is only created after the image builds and is pushed, so a broken
 # build never gets tagged.
@@ -17,7 +17,7 @@
 #   IMAGE=joedefen/whisper-cuda-12   image repository
 #   DOCKERFILE=Dockerfile            Dockerfile to read the version from
 #   WHISPER_VERSION / WHISPER_COMMIT override the Dockerfile values
-#   TAG_NAME=v1.9.5                  git tag name (default: WHISPER_VERSION)
+#   TAG_NAME=<version>               git tag name (default: WHISPER_VERSION)
 #   PUSH=0                           skip `docker push`
 #   GIT_TAG=0                        skip creating the git tag
 #   GIT_PUSH=0                       create the git tag but do not push it

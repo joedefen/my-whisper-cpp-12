@@ -2,8 +2,8 @@
 # single source of truth for this project's tags: build.sh reads these values
 # and applies them to the Docker image and to the git tag. Build them into the
 # image as OCI labels as well. See "Releasing and tagging" in README.md.
-ARG WHISPER_VERSION=v1.9.5
-ARG WHISPER_COMMIT=d1be6fde11ac6e0407606b4e42fe72d34add8037
+ARG WHISPER_VERSION=v1.9.6
+ARG WHISPER_COMMIT=96ec4d9823e9d0211944172da35f9f29134af990
 # Revision of this repository (passed by build.sh), for provenance labels.
 ARG SOURCE_REVISION=unknown
 
@@ -19,9 +19,8 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 # Clone whisper.cpp pinned to a known-good commit for reproducibility.
-# Pinned to the v1.9.5 release commit (2026-10-06), the latest stable release.
-# The SHA above is the commit the v1.9.5 annotated tag points at (i.e. the
-# peeled `refs/tags/v1.9.5^{}` commit, not the tag object).
+# The SHA above is the peeled commit that the WHISPER_VERSION annotated tag
+# points at (i.e. `refs/tags/<version>^{}`, not the tag object).
 # To update this pin (check for releases, get the SHA, rebuild/test), see the
 # "Updating the pinned whisper.cpp version" section in README.md.
 RUN git clone https://github.com/ggml-org/whisper.cpp.git . && \
